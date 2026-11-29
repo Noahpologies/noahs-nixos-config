@@ -3,6 +3,9 @@
 
 {
 
+  networking.firewall.allowedTCPPorts = [ 19132 ];
+  networking.firewall.allowedUDPPorts = [ 19132 ];
+
   services.udisks2.enable = true;
   services.gvfs.enable = true;
   programs.nix-ld.enable = true;
@@ -31,6 +34,7 @@
   };
 
   environment.systemPackages = with pkgs; [
+    sdl3.lib
     htop
     hyprshot
     fuse

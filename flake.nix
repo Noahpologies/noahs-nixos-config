@@ -8,9 +8,11 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # cool music player that zei uses
+    drift.url = "github:socatlolmeow/drift";
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }:
+  outputs = { self, nixpkgs, home-manager, drift, ... }:
     {
       nixosConfigurations.delta = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -23,6 +25,9 @@
             home-manager.backupFileExtension = "backup";
             home-manager.users.noah = import ./home.nix;
           }
+	  {
+	    environment.systemPackages = [ drift.packages.x86_64-linux.default ];
+	  }
         ];
       };
     };

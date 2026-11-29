@@ -26,7 +26,7 @@
 	"$mod, S, exec, steam"
 	"$mod, F, exec, firefox"
 	"$mod, o, exec, obsidian"
-	"$mod, z, exec, zotero"
+	"$mod, z, exec, kitty -e drift"
 	"$mod, r, exec, cheese"
 	
 
