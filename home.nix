@@ -104,7 +104,7 @@
     enable = true;
     saveLocation = "$HOME/Pictures/Screenshots";
   };
-
+  
   programs.bash = {
     enable = true;
 

@@ -10,6 +10,9 @@
     texlivePackages.aastex # AAVSO LaTeX packages
     texstudio
 
+    #coding
+    python3
+
     
 
     libreoffice

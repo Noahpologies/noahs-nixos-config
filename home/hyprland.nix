@@ -2,137 +2,102 @@
 {
   wayland.windowManager.hyprland = {
     enable = true;
-    configType = "hyprlang";
+    configType = "lua";
     systemd.variables = [ "--all" ];
 
+    extraConfig = ''
+      local mod = "SUPER"
+      local terminal = "kitty"
 
-    settings = {
-      monitor = ",preferred,auto,1";
+      local function run(keys, cmd, opts)
+        hl.bind(keys, hl.dsp.exec_cmd(cmd), opts)
+      end
 
-      "$mod" = "SUPER";
-      "$terminal" = "kitty";
+      hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
-      exec-once = [
-        "waybar"
-	"awww-daemon"
-        "polkit_gnome"
-	"nm-applet"
-	"blueman-applet"
-      ];
+      hl.on("hyprland.start", function()
+        hl.exec_cmd("waybar")
+        hl.exec_cmd("awww-daemon")
+        hl.exec_cmd("${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1")
+        hl.exec_cmd("nm-applet")
+        hl.exec_cmd("blueman-applet")
+      end)
 
-      bind = [
-        #apps
-	"$mod, E, exec, kitty -e yazi"
-	"$mod, S, exec, steam"
-	"$mod, F, exec, firefox"
-	"$mod, o, exec, obsidian"
-	"$mod, z, exec, kitty -e drift"
-	"$mod, r, exec, cheese"
-	
+      -- apps
+      run(mod .. " + E", "kitty -e yazi")
+      run(mod .. " + S", "steam")
+      run(mod .. " + F", "firefox")
+      run(mod .. " + O", "obsidian")
+      run(mod .. " + Z", "kitty -e drift")
+      run(mod .. " + R", "cheese")
+      run(mod .. " + W", "waypaper")
+      run(mod .. " + Q", terminal)
+      run(mod .. " + D", "wofi --show drun")
+      run(mod .. " + X", "hyprshot -m region")
 
-	# general
-	"$mod, W, exec, waypaper"
-        "$mod, Q, exec, $terminal"
-        "$mod, C, killactive"
-        "$mod, M, exit"
-        "$mod, V, togglefloating"
-        "$mod, D, exec, wofi --show drun"
-        "$mod, P, pseudo"
-        "$mod, J, layoutmsg, togglesplit"
-	"$mod, A, fullscreen, 0"
-	"$mod, X, exec, hyprshot -m region"
+      -- general
+      hl.bind(mod .. " + C", hl.dsp.window.close())
+      hl.bind(mod .. " + M", hl.dsp.exit())
+      hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+      hl.bind(mod .. " + P", hl.dsp.window.pseudo())
+      hl.bind(mod .. " + J", hl.dsp.layout("togglesplit"))
+      hl.bind(mod .. " + A", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
-	# workspaces
-        "$mod, 1, workspace, 1"
-        "$mod, 2, workspace, 2"
-        "$mod, 3, workspace, 3"
-        "$mod, 4, workspace, 4"
-        "$mod, 5, workspace, 5"
+      -- workspaces
+      for i = 1, 9 do
+        hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+        hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+      end
 
-        "$mod SHIFT, 1, movetoworkspace, 1"
-        "$mod SHIFT, 2, movetoworkspace, 2"
-        "$mod SHIFT, 3, movetoworkspace, 3"
-        "$mod SHIFT, 4, movetoworkspace, 4"
-        "$mod SHIFT, 5, movetoworkspace, 5"
+      -- focus and move
+      for _, dir in ipairs({ "left", "right", "up", "down" }) do
+        hl.bind(mod .. " + " .. dir, hl.dsp.focus({ direction = dir }))
+        hl.bind(mod .. " + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }))
+      end
 
-        # change window foci
-	"$mod, left, movefocus, l"
-	"$mod, right, movefocus, r"
-	"$mod, up, movefocus, u"
-	"$mod, down, movefocus, d"
+      hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+      hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-	# change window position & size
-	"$mod SHIFT, left, movewindow, l"
-	"$mod SHIFT, right, movewindow, r"
-	"$mod SHIFT, up, movewindow, u"
-	"$mod SHIFT, down, movewindow, d"
-        ];
+      -- media keys
+      local held = { locked = true, repeating = true }
+      run("XF86AudioRaiseVolume", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", held)
+      run("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", held)
+      run("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", held)
+      run("XF86MonBrightnessUp", "brightnessctl set 5%+", held)
+      run("XF86MonBrightnessDown", "brightnessctl set 5%-", held)
+      run("XF86Calculator", "firefox ~/software/desmos-offline/desmos.html", held)
 
-	bindm = [
-	  "$mod, mouse:272, movewindow"
-	  "$mod, mouse:273, resizewindow"
-	];
+      hl.config({
+        animations = { enabled = true },
+        decoration = { blur = { enabled = true, size = 6, passes = 3 } },
+        input = {
+          natural_scroll = false,
+          touchpad = { natural_scroll = true },
+        },
+      })
 
-	bindel = [
-          ", XF86AudioRaiseVolume, exec, wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"
-          ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-          ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-	  ", XF86MonBrightnessUp, exec, brightnessctl set 5%+"
-          ", XF86MonBrightnessDown, exec, brightnessctl set 5%-"
-	  ", XF86Calculator, exec, firefox ~/software/desmos-offline/desmos.html"
-        ];
+      hl.curve("myBezier", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
+      hl.animation({ leaf = "windows", enabled = true, speed = 7, bezier = "myBezier" })
+      hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, bezier = "default", style = "popin 80%" })
+      hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "default" })
+      hl.animation({ leaf = "fade", enabled = true, speed = 7, bezier = "default" })
+      hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "default" })
 
-      animations = {
-        enabled = true;
-        bezier = [ "myBezier, 0.05, 0.9, 0.1, 1.05" ];
-        animation = [
-          "windows, 1, 7, myBezier"
-          "windowsOut, 1, 7, default, popin 80%"
-          "border, 1, 10, default"
-          "fade, 1, 7, default"
-          "workspaces, 1, 6, default"
-        ];
-      };
-
-      decoration = {
-        blur = {
-	  enabled = true;
-	  size = 6;
-	  passes = 3;
-	};
-      };
-
-      # make waypaper less egregious
-     windowrule = [
-      {
-        name = "waypaper-float";
-        "match:class" = "^(waypaper)$";
-        float = true;
-        center = true;
-        size = "1000 700";
-        opacity = "0.90";
-      }
-
-      { # make various apps prettier
-        name = "vstar";
-        "match:class" = "^(org-aavso-tools-vstar-ui-VStar)$";
-        opacity = "0.92 0.92";
-        }
-
-	{
-	  name = "okular";
-	  "match:class" = "^(org.kde.okular)$";
-	  opacity = "0.92 0.92";
-	  }
-      ];
-
-	#get natural scrolling
-      input = {
-        natural_scroll = false;
-	touchpad = {
-	  natural_scroll = true;
-	};
-      };
-    };
+      hl.window_rule({
+        name = "waypaper-float",
+        match = { class = "^(waypaper)$" },
+        float = true, center = true, size = "1000 700", opacity = "0.90",
+      })
+      hl.window_rule({
+        name = "vstar",
+        match = { class = "^(org-aavso-tools-vstar-ui-VStar)$" },
+        opacity = "0.92 0.92",
+      })
+      hl.window_rule({
+        name = "okular",
+        match = { class = "^(org.kde.okular)$" },
+        opacity = "0.92 0.92",
+      })
+    '';
   };
 }

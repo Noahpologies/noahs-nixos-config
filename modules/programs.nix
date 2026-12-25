@@ -6,12 +6,12 @@
 
   programs.firefox.enable = true;
 
+  hardware.opentabletdriver.enable = true;
+
   environment.systemPackages = with pkgs; [
 
   orca-slicer
-  bambu-studio
   cheese
-  zotero
   blender
   discord
   localsend

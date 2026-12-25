@@ -9,6 +9,7 @@
     gvfs
 
     # random fun stuff
+    ani-cli
     easyeffects
     chameleos
     tree
