@@ -10,6 +10,7 @@
 
   environment.systemPackages = with pkgs; [
 
+  vscodium
   orca-slicer
   cheese
   blender

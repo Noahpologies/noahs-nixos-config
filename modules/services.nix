@@ -12,9 +12,9 @@
 
   #fingerprint
   services.fprintd.enable = true;
-  security.pam.services.login.fprintAuth = true;
+  security.pam.services.login.fprintAuth = false;
   security.pam.services.sudo.fprintAuth = true;
-  security.pam.services.sddm.fprintAuth = true;
+  security.pam.services.sddm.fprintAuth = false;
   security.pam.services.swaylock.fprintAuth = true;
 
   security.polkit.enable = true;
